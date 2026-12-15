@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-8620
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.isic8620medicaldentalpractice.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-8620")
+  (:iri-base "https://itonami.cloud/ns/isic-8620-medical-dental-practice#")
+
+  (class :isic-8620-medical-dental-practice/ClinicalEncounter
+    (:extends [:kotoba/Resource])
+    (:implements [:isic-8620-medical-dental-practice/DomainGovernedArtifact])
+    (:primary-key :isic-8620-medical-dental-practice/entityId)
+    (:required [:isic-8620-medical-dental-practice/entityId :isic-8620-medical-dental-practice/patientRef :isic-8620-medical-dental-practice/encounterType :isic-8620-medical-dental-practice/intakeTimestamp :isic-8620-medical-dental-practice/diagnosisCode :isic-8620-medical-dental-practice/treatmentPlanned :isic-8620-medical-dental-practice/treatmentAdministered])
+    (:invariant "An encounter must have a non-null intakeTimestamp before any treatmentAdministration can be linked.")
+    (:meaning "Governs the state transitions of a clinical encounter from intake through diagnosis to treatment completion."))
+
+  (class :isic-8620-medical-dental-practice/ClinicianCredential
+    (:extends [:kotoba/Resource])
+    (:implements [:isic-8620-medical-dental-practice/DomainGovernedArtifact])
+    (:primary-key :isic-8620-medical-dental-practice/entityId)
+    (:required [:isic-8620-medical-dental-practice/entityId :isic-8620-medical-dental-practice/clinicianName :isic-8620-medical-dental-practice/licenseNumber :isic-8620-medical-dental-practice/specialty :isic-8620-medical-dental-practice/jurisdictionCode :isic-8620-medical-dental-practice/licenseExpiry :isic-8620-medical-dental-practice/credentialVerified])
+    (:invariant "credentialVerified must be true and licenseExpiry must be in the future at the time of treatment administration.")
+    (:meaning "Enforces that a clinician credential is verified and non-expired before any treatment administration is permitted."))
+
+  (class :isic-8620-medical-dental-practice/JurisdictionLicense
+    (:extends [:kotoba/Resource])
+    (:implements [:isic-8620-medical-dental-practice/DomainGovernedArtifact])
+    (:primary-key :isic-8620-medical-dental-practice/entityId)
+    (:required [:isic-8620-medical-dental-practice/entityId :isic-8620-medical-dental-practice/jurisdictionCode :isic-8620-medical-dental-practice/permitNumber :isic-8620-medical-dental-practice/permitStatus :isic-8620-medical-dental-practice/issuedAt :isic-8620-medical-dental-practice/expiresAt :isic-8620-medical-dental-practice/complianceScore])
+    (:invariant "permitStatus must equal 'active' and expiresAt must be in the future for any facility to accept encounters.")
+    (:meaning "Ensures that a practice facility operates only under a valid jurisdiction license with an active permit status."))
+
+  (class :isic-8620-medical-dental-practice/TreatmentAdministration
+    (:extends [:kotoba/Resource])
+    (:implements [:isic-8620-medical-dental-practice/DomainGovernedArtifact])
+    (:primary-key :isic-8620-medical-dental-practice/entityId)
+    (:required [:isic-8620-medical-dental-practice/entityId :isic-8620-medical-dental-practice/encounterRef :isic-8620-medical-dental-practice/procedureCode :isic-8620-medical-dental-practice/administeredAt :isic-8620-medical-dental-practice/administeringClinicianId :isic-8620-medical-dental-practice/dosageAmount :isic-8620-medical-dental-practice/outcomeStatus])
+    (:invariant "reviewCompletedAt must be non-null before remediationRequired can be set to true.")
+    (:meaning "Maintains an immutable audit ledger of all governance reviews, ensuring traceability of quality-assurance actions."))
+
+  (class :isic-8620-medical-dental-practice/ClinicalGovernanceRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:isic-8620-medical-dental-practice/DomainGovernedArtifact])
+    (:primary-key :isic-8620-medical-dental-practice/entityId)
+    (:required [:isic-8620-medical-dental-practice/entityId :isic-8620-medical-dental-practice/governorId :isic-8620-medical-dental-practice/reviewType :isic-8620-medical-dental-practice/reviewStartedAt :isic-8620-medical-dental-practice/reviewCompletedAt :isic-8620-medical-dental-practice/findingsCount :isic-8620-medical-dental-practice/remediationRequired])
+    (:invariant "The count of hostedEncounters linked to a PracticeFacility must not exceed capacitySlots.")
+    (:meaning "Prevents over-capacity booking by enforcing that hosted encounters do not exceed the facility's maximum concurrent patient capacity."))
+
+  (class :isic-8620-medical-dental-practice/PracticeFacility
+    (:extends [:kotoba/Resource])
+    (:implements [:isic-8620-medical-dental-practice/DomainGovernedArtifact])
+    (:primary-key :isic-8620-medical-dental-practice/entityId)
+    (:required [:isic-8620-medical-dental-practice/entityId :isic-8620-medical-dental-practice/facilityName :isic-8620-medical-dental-practice/facilityType :isic-8620-medical-dental-practice/capacitySlots :isic-8620-medical-dental-practice/equipmentCertified :isic-8620-medical-dental-practice/lastInspectionAt :isic-8620-medical-dental-practice/jurisdictionRef])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Physical or virtual practice location where medical and dental services are delivered, with equipment and capacity tracking."))
+
+  (relation :isic-8620-medical-dental-practice/encounterHasTreatment
+    (:from :isic-8620-medical-dental-practice/ClinicalEncounter)
+    (:to :isic-8620-medical-dental-practice/TreatmentAdministration)
+    (:foreign-key :isic-8620-medical-dental-practice/entityId))
+
+  (relation :isic-8620-medical-dental-practice/treatmentAdministeredBy
+    (:from :isic-8620-medical-dental-practice/TreatmentAdministration)
+    (:to :isic-8620-medical-dental-practice/ClinicianCredential)
+    (:foreign-key :isic-8620-medical-dental-practice/entityId))
+
+  (relation :isic-8620-medical-dental-practice/facilityGovernedBy
+    (:from :isic-8620-medical-dental-practice/PracticeFacility)
+    (:to :isic-8620-medical-dental-practice/JurisdictionLicense)
+    (:foreign-key :isic-8620-medical-dental-practice/entityId))
+
+  (relation :isic-8620-medical-dental-practice/facilityHostsEncounter
+    (:from :isic-8620-medical-dental-practice/PracticeFacility)
+    (:to :isic-8620-medical-dental-practice/ClinicalEncounter)
+    (:foreign-key :isic-8620-medical-dental-practice/entityId))
+
+  (relation :isic-8620-medical-dental-practice/governanceCoversFacility
+    (:from :isic-8620-medical-dental-practice/ClinicalGovernanceRecord)
+    (:to :isic-8620-medical-dental-practice/PracticeFacility)
+    (:foreign-key :isic-8620-medical-dental-practice/entityId))
+
+  (action :isic-8620-medical-dental-practice/register-clinician-credential
+    (:target :isic-8620-medical-dental-practice/ClinicianCredential)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new clinician credential record, initiating the screening and verification workflow for a physician or dentist."))
+
+  (action :isic-8620-medical-dental-practice/initiate-encounter-intake
+    (:target :isic-8620-medical-dental-practice/ClinicalEncounter)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new clinical encounter record and begins the patient intake process for a medical or dental visit."))
+
+  (action :isic-8620-medical-dental-practice/administer-treatment
+    (:target :isic-8620-medical-dental-practice/TreatmentAdministration)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records the administration of a treatment or procedure during an active clinical encounter."))
+
+  (action :isic-8620-medical-dental-practice/conduct-jurisdiction-assessment
+    (:target :isic-8620-medical-dental-practice/JurisdictionLicense)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates or updates a regulatory compliance assessment for a practice operating within a specific jurisdiction."))
+
+  (action :isic-8620-medical-dental-practice/open-governance-review
+    (:target :isic-8620-medical-dental-practice/ClinicalGovernanceRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Opens a new clinical governance review for a practice facility, triggering audit and quality-assurance workflows."))
+
+  (action :isic-8620-medical-dental-practice/certify-practice-facility
+    (:target :isic-8620-medical-dental-practice/PracticeFacility)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates the certification process for a practice facility, verifying equipment and regulatory compliance."))
+
+)
