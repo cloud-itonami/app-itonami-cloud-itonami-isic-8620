@@ -1,6 +1,6 @@
-export { ClinicalEncounter } from './objects/ClinicalEncounter.js';
-export { ClinicalGovernanceRecord } from './objects/ClinicalGovernanceRecord.js';
-export { ClinicianCredential } from './objects/ClinicianCredential.js';
-export { JurisdictionLicense } from './objects/JurisdictionLicense.js';
-export { PracticeFacility } from './objects/PracticeFacility.js';
-export { TreatmentAdministration } from './objects/TreatmentAdministration.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { Isic8620ConceptNode } from './objects/Isic8620ConceptNode.js';
+export { Isic8620CrosswalkEdge } from './objects/Isic8620CrosswalkEdge.js';
+export { Isic8620Receipt } from './objects/Isic8620Receipt.js';
+export { Isic8620SchemeEntry } from './objects/Isic8620SchemeEntry.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';
